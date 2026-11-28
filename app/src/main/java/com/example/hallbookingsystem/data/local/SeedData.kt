@@ -9,7 +9,33 @@ import java.time.LocalDate
 object SeedData {
     fun seed(db: SQLiteDatabase) {
         seedUsers(db)
+        seedHalls(db)
         seedSchedules(db)
+    }
+
+    private fun seedHalls(db: SQLiteDatabase) {
+        val halls = DatabaseContract.Halls
+        val rows = listOf(
+            HallSeed("SF 01", "Science Faculty", "LECTURE", 120, true),
+            HallSeed("SF 02", "Science Faculty", "LECTURE", 100, true),
+            HallSeed("SF 03", "Science Faculty", "LECTURE", 80, false),
+            HallSeed("SF 04", "Science Faculty", "LECTURE", 150, true),
+            HallSeed("Lab 01", "ICT Block", "LAB", 60, true),
+            HallSeed("Lab 02", "ICT Block", "LAB", 50, true),
+            HallSeed("Lab 03", "Biosystems Block", "LAB", 45, false),
+            HallSeed("Lab 04", "ICT Block", "LAB", 40, true),
+            HallSeed("LH 05", "Engineering Block", "LECTURE", 90, false),
+        )
+        rows.forEach { hall ->
+            val values = ContentValues().apply {
+                put(halls.NAME, hall.name)
+                put(halls.BUILDING, hall.building)
+                put(halls.TYPE, hall.type)
+                put(halls.CAPACITY, hall.capacity)
+                put(halls.HAS_AC, if (hall.hasAc) 1 else 0)
+            }
+            db.insertWithOnConflict(halls.TABLE, null, values, SQLiteDatabase.CONFLICT_IGNORE)
+        }
     }
 
     private fun seedUsers(db: SQLiteDatabase) {
@@ -109,4 +135,6 @@ object SeedData {
         val status: String,
         val description: String,
     )
+
+    private data class HallSeed(val name: String, val building: String, val type: String, val capacity: Int, val hasAc: Boolean)
 }

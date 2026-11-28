@@ -37,4 +37,5 @@ data class Schedule(
     val type: SessionType,
     val status: ReservationStatus,
     val description: String? = null,
+    val bookedByUserId: Long? = null,
 )

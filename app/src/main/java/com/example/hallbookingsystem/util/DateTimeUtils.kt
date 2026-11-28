@@ -8,6 +8,9 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 object DateTimeUtils {
+    val STANDARD_TIME_SLOTS: List<Pair<String, String>> = listOf(
+        "08:00" to "10:00", "10:00" to "12:00", "13:00" to "15:00", "15:00" to "17:00",
+    )
     private val isoDateFormatter = DateTimeFormatter.ISO_LOCAL_DATE
     private val databaseTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
     private val displayTimeFormatter = DateTimeFormatterBuilder()
@@ -48,6 +51,33 @@ object DateTimeUtils {
             year = localDate.year.toString(),
         )
     }
+}
+
+fun doTimeRangesOverlap(startA: String, endA: String, startB: String, endB: String): Boolean =
+    startA < endB && endA > startB
+
+fun validateBookingInput(
+    subject: String,
+    course: String,
+    date: String,
+    startTime: String,
+    endTime: String,
+    academicYear: Int,
+    todayDate: String,
+): List<String> = buildList {
+    if (subject.trim().isEmpty()) add("Subject is required.")
+    if (course.trim().isEmpty()) add("Course is required.")
+    if (academicYear !in 1..4) add("Academic year must be between 1 and 4.")
+    val isoDatePattern = Regex("\\d{4}-\\d{2}-\\d{2}")
+    val validDate = date.takeIf { isoDatePattern.matches(it) }?.let { runCatching { LocalDate.parse(it, DateTimeFormatter.ISO_LOCAL_DATE) }.getOrNull() }
+    val today = todayDate.takeIf { isoDatePattern.matches(it) }?.let { runCatching { LocalDate.parse(it, DateTimeFormatter.ISO_LOCAL_DATE) }.getOrNull() }
+    if (validDate == null || today == null) add("Enter a valid date in YYYY-MM-DD format.")
+    else if (validDate < today) add("Booking date cannot be in the past.")
+    val timePattern = Regex("\\d{2}:\\d{2}")
+    val validStart = startTime.takeIf { timePattern.matches(it) }?.let { runCatching { LocalTime.parse(it, DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)) }.getOrNull() }
+    val validEnd = endTime.takeIf { timePattern.matches(it) }?.let { runCatching { LocalTime.parse(it, DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)) }.getOrNull() }
+    if (validStart == null || validEnd == null) add("Enter valid times in HH:mm format.")
+    else if (validStart >= validEnd) add("Start time must be before end time.")
 }
 
 data class DashboardDateParts(

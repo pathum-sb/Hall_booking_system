@@ -2,7 +2,7 @@ package com.example.hallbookingsystem.data.local
 
 object DatabaseContract {
     const val DATABASE_NAME = "hall_reservation.db"
-    const val DATABASE_VERSION = 1
+    const val DATABASE_VERSION = 2
 
     object Users {
         const val TABLE = "users"
@@ -29,7 +29,18 @@ object DatabaseContract {
         const val TYPE = "type"
         const val STATUS = "status"
         const val DESCRIPTION = "description"
+        const val BOOKED_BY_USER_ID = "booked_by_user_id"
         const val DATE_COURSE_INDEX = "idx_schedule_date_course"
-        const val UNIQUE_SCHEDULE_INDEX = "idx_unique_schedule"
+        const val UNIQUE_SCHEDULE_INDEX = "idx_unique_active_schedule"
+    }
+
+    object Halls {
+        const val TABLE = "halls"
+        const val ID = "id"
+        const val NAME = "name"
+        const val BUILDING = "building"
+        const val TYPE = "type"
+        const val CAPACITY = "capacity"
+        const val HAS_AC = "has_ac"
     }
 }
